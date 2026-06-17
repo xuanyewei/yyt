@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>营业条</title>
+    <!-- 引入高级感英文字体 -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=La+Belle+Aurore&family=Montserrat:wght@200;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --main-text: #1a1a1a;
+            --sub-text: #888888;
+            --light-gray: #fafafa;
+            --border-color: #e5e5e5;
+            --font-serif: 'Cinzel', 'Georgia', serif;
+            --font-handwrite: 'La Belle Aurore', cursive;
+            --font-sans: 'Montserrat', 'PingFang SC', sans-serif;
+        }
+
+        body {
+            background-color: #f4f4f4;
+            font-family: var(--font-sans);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 20px;
+            color: var(--main-text);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* 隐藏上传按钮 */
+        input[type="file"] {
+            display: none;
+        }
+
+        /* 预览画布容器 */
+        #capture-area {
+            width: 460px;
+            background-color: var(--bg-color);
+            padding: 55px 40px;
+            box-shadow: 0 30px 70px rgba(0,0,0,0.05);
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        /* --- 极简 CSS 图片占位器 --- */
+        .image-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: var(--light-gray);
+            border: 1px dashed #cccccc;
+            color: #999999;
+            box-sizing: border-box;
+            transition: all 0.4s ease;
+        }
+
+        .image-placeholder:hover {
+            background: #f1f1f1;
+            border-color: #111111;
+            color: #111111;
+        }
+
+        .plus-icon {
+            font-size: 24px;
+            font-weight: 200;
+            margin-bottom: 8px;
+        }
+
+        .placeholder-text {
+            font-size: 9px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* --- 头部：极简艺术感 --- */
+        .header-editorial {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .header-editorial .index-no {
+            font-family: var(--font-serif);
+            font-size: 11px;
+            letter-spacing: 4px;
+            color: var(--sub-text);
+            margin-bottom: 12px;
+            display: block;
+            outline: none;
+        }
+
+        .header-editorial .main-title {
+            font-family: var(--font-serif);
+            font-size: 32px;
+            font-weight: 400;
+            letter-spacing: 2px;
+            margin: 0;
+            text-transform: uppercase;
+            outline: none;
+        }
+
+        .header-editorial .subtitle {
+            font-family: var(--font-handwrite);
+            font-size: 20px;
+            color: var(--sub-text);
+            margin-top: 5px;
+            outline: none;
+        }
+
+        /* --- 宽幅主图（16:10） --- */
+        .hero-frame {
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            margin-bottom: 40px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .uploaded-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none; /* 默认隐藏，上传后显示 */
+            transition: filter 0.5s ease;
+        }
+
+        /* --- 基础信息网格 --- */
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            border-top: 1px solid #111;
+            border-bottom: 1px solid var(--border-color);
+            padding: 15px 0;
+            margin-bottom: 40px;
+        }
+
+        .profile-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .profile-item .label {
+            font-size: 9px;
+            color: var(--sub-text);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            outline: none;
+        }
+
+        .profile-item .val {
+            font-size: 12px;
+            font-weight: 500;
+            outline: none;
+        }
+
+        /* --- 核心文案区域 --- */
+        .section-container {
+            margin-bottom: 45px;
+        }
+
+        .section-label {
+            font-family: var(--font-serif);
+            font-size: 12px;
+            letter-spacing: 2px;
+            color: var(--main-text);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            outline: none;
+        }
+
+        .section-label::after {
+            content: '';
+            flex-grow: 1;
+            height: 1px;
+            background-color: var(--border-color);
+        }
+
+        /* 氛围引言 */
+        .pull-quote {
+            font-family: var(--font-serif);
+            font-size: 14px;
+            line-height: 1.8;
+            font-style: italic;
+            color: #555;
+            border-left: 2px solid #111;
+            padding-left: 15px;
+            margin: 0 0 25px 0;
+            outline: none;
+        }
+
+        /* 人设正文：长篇大论专属排版 */
+        .narrative-content {
+            font-size: 13px;
+            line-height: 1.95;
+            color: var(--main-text);
+            text-align: justify;
+            text-justify: inter-character;
+            white-space: pre-wrap;
+            outline: none;
+        }
+
+        /* 段落间距 */
+        .narrative-content p {
+            margin: 0 0 15px 0;
+        }
+
+        /* --- 须知列表 --- */
+        .rules-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .rules-list li {
+            font-size: 12.5px;
+            line-height: 1.8;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .rules-list li::before {
+            content: "—";
+            color: var(--sub-text);
+        }
+
+        .rules-list .rule-text {
+            outline: none;
+            flex-grow: 1;
+        }
+
+        /* --- 竖版三联画廊 --- */
+        .triptych-gallery {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .triptych-item {
+            aspect-ratio: 3/4;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+
+        /* --- 底部设计 --- */
+        .editorial-footer {
+            margin-top: 60px;
+            padding-top: 25px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 8px;
+            letter-spacing: 2px;
+            color: var(--sub-text);
+        }
+
+        .footer-logo {
+            font-family: var(--font-serif);
+            font-weight: 600;
+            color: var(--main-text);
+            outline: none;
+        }
+
+        /* --- 控制面板（不打印） --- */
+        .controls {
+            position: fixed;
+            left: 20px;
+            top: 20px;
+            width: 260px;
+            background: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            z-index: 100;
+        }
+
+        .controls h3 { 
+            margin-top: 0; 
+            font-size: 14px; 
+            font-family: var(--font-serif);
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            letter-spacing: 1px;
+        }
+        .controls p { font-size: 11.5px; color: #666; line-height: 1.6; margin: 8px 0; }
+        .btn-save {
+            background: #111;
+            color: #fff;
+            border: none;
+            padding: 12px 20px;
+            font-size: 12px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 15px;
+            transition: 0.3s;
+        }
+        .btn-save:hover {
+            background: #333;
+        }
+
+        /* --- 移动端自适应 --- */
+        @media (max-width: 768px) {
+            .controls {
+                position: static;
+                width: 100%;
+                box-sizing: border-box;
+                margin-bottom: 20px;
+            }
+            body {
+                flex-direction: column;
+                align-items: center;
+                padding: 10px;
+            }
+            #capture-area {
+                width: 100%;
+                max-width: 460px;
+                padding: 35px 20px;
+            }
+        }
+
+        @media print {
+            .controls { display: none; }
+            body { background: white; padding: 0; }
+            #capture-area { box-shadow: none; border: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 悬浮控制面板 -->
+    <div class="controls">
+        <h3>THE MONOLOGUE</h3>
+        <p>1. <b>纯净白模版</b>：删除了所有丑陋的默认网图，采用极简几何虚线占位框。</p>
+        <p>2. 点击虚线框即可上传你的立绘/氛围图，上传后自动完美贴合。</p>
+        <p>3. 所有文字均已设为<b>占位符状态</b>，直接点击即可编辑你自己的长篇大论。</p>
+        <button class="btn-save" onclick="window.print()">保存/生成PDF</button>
+    </div>
+
+    <!-- 营业条主区域 -->
+    <div id="capture-area">
+        
+        <!-- 头部 -->
+        <header class="header-editorial">
+            <span class="index-no" contenteditable="true">[ FILE NO. 000 ]</span>
+            <h1 class="main-title" contenteditable="true">[ 点击输入名字 ]</h1>
+            <div class="subtitle" contenteditable="true">[ 点击输入副标题或英文标签 ]</div>
+        </header>
+
+        <!-- 主视觉占位 -->
+        <div class="hero-frame" onclick="triggerUpload('hero-input')">
+            <div id="hero-placeholder" class="image-placeholder">
+                <span class="plus-icon">+</span>
+                <span class="placeholder-text">点击上传主视觉背景图</span>
+            </div>
+            <img id="hero-img" class="uploaded-img" alt="Cover Image">
+        </div>
+        <input type="file" id="hero-input" accept="image/*" onchange="previewImage(this, 'hero-img', 'hero-placeholder')">
+
+        <!-- 基础数据面板 -->
+        <div class="profile-grid">
+            <div class="profile-item">
+                <span class="label" contenteditable="true">IDENTITY / 身份</span>
+                <span class="val" contenteditable="true">[ 点击编辑 ]</span>
+            </div>
+            <div class="profile-item">
+                <span class="label" contenteditable="true">STATUS / 状态</span>
+                <span class="val" contenteditable="true">[ 点击编辑 ]</span>
+            </div>
+            <div class="profile-item">
+                <span class="label" contenteditable="true">MBTI / 性格</span>
+                <span class="val" contenteditable="true">[ 点击编辑 ]</span>
+            </div>
+        </div>
+
+        <!-- 模块 01：人设详述（长篇大论专属区） -->
+        <div class="section-container">
+            <div class="section-label" contenteditable="true">INTRODUCTION / 人设详述</div>
+            
+            <!-- 经典引言/台词 -->
+            <blockquote class="pull-quote" contenteditable="true">“ [ 点击在此处输入角色经典台词算了你想写啥写啥。 ] ”</blockquote>
+            
+            <!-- 长篇大论主体 -->
+            <div class="narrative-content" contenteditable="true"><p>[ 点击在此处直接打字或粘贴你的人设。支持直接按回车键分段。</p><p>本区域专为长文优化，拥有1.95倍的黄金行间距，并且设置了文字两端对齐，即使写上千字，视觉效果依然如同实体小说般平静、优雅（哦哦这个是ai让我写的）。 ]</p></div>
+        </div>
+
+        <!-- 模块 02：须知 -->
+        <div class="section-container">
+            <div class="section-label" contenteditable="true">NOTICE / 交流须知</div>
+            <ul class="rules-list">
+                <li><div class="rule-text" contenteditable="true"><b>[ 须知分类 1 ]</b>：[ 点击输入具体要求、偏好或是皮风习惯，支持自由编辑。 ]</div></li>
+                <li><div class="rule-text" contenteditable="true"><b>[ 须知分类 2 ]</b>：[ 点击输入雷区、婉拒条件或是不接受的设定。 ]</div></li>
+                <li><div class="rule-text" contenteditable="true"><b>[ 须知分类 3 ]</b>：[ 点击输入在线时间、回复速度等日常碎碎念。 ]</div></li>
+            </ul>
+        </div>
+
+        <!-- 模块 03：三联胶片展示区 -->
+        <div class="section-container" style="margin-bottom: 20px;">
+            <div class="section-label" contenteditable="true">PORTRAIT / 视觉展示</div>
+            <div class="triptych-gallery">
+                
+                <!-- 胶片 1 -->
+                <div class="triptych-item" onclick="triggerUpload('img-1')">
+                    <div id="preview-1-placeholder" class="image-placeholder">
+                        <span class="plus-icon">+</span>
+                        <span class="placeholder-text">上传图1</span>
+                    </div>
+                    <img id="preview-1" class="uploaded-img">
+                    <input type="file" id="img-1" accept="image/*" onchange="previewImage(this, 'preview-1', 'preview-1-placeholder')">
+                </div>
+                
+                <!-- 胶片 2 -->
+                <div class="triptych-item" onclick="triggerUpload('img-2')">
+                    <div id="preview-2-placeholder" class="image-placeholder">
+                        <span class="plus-icon">+</span>
+                        <span class="placeholder-text">上传图2</span>
+                    </div>
+                    <img id="preview-2" class="uploaded-img">
+                    <input type="file" id="img-2" accept="image/*" onchange="previewImage(this, 'preview-2', 'preview-2-placeholder')">
+                </div>
+                
+                <!-- 胶片 3 -->
+                <div class="triptych-item" onclick="triggerUpload('img-3')">
+                    <div id="preview-3-placeholder" class="image-placeholder">
+                        <span class="plus-icon">+</span>
+                        <span class="placeholder-text">上传图3</span>
+                    </div>
+                    <img id="preview-3" class="uploaded-img">
+                    <input type="file" id="img-3" accept="image/*" onchange="previewImage(this, 'preview-3', 'preview-3-placeholder')">
+                </div>
+                
+            </div>
+        </div>
+
+        <!-- 底部联系方式 -->
+        <div class="section-container" style="margin-bottom: 0;">
+            <div class="section-label" contenteditable="true">CONTACT / 联系方式</div>
+            <div class="narrative-content" style="font-family: var(--font-sans); letter-spacing: 0.5px;" contenteditable="true">WeChat: [ 点击输入 ]
+QQ: [ 点击输入 ]
+Other: [ 点击输入 ]</div>
+        </div>
+
+        <!-- 底部版权 -->
+        <footer class="editorial-footer">
+            <span class="footer-logo" contenteditable="true">MONOLOGUE STUDIO</span>
+            <span contenteditable="true">© 2026 ALL RIGHTS RESERVED</span>
+        </footer>
+
+    </div>
+
+    <script>
+        // 触发上传点击
+        function triggerUpload(id) {
+            document.getElementById(id).click();
+        }
+
+        // 预览上传的图片并隐藏占位框
+        function previewImage(input, targetId, placeholderId) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    var img = document.getElementById(targetId);
+                    img.src = e.target.result;
+                    img.style.display = 'block'; // 显示图片
+                    
+                    if (placeholderId) {
+                        document.getElementById(placeholderId).style.display = 'none'; // 隐藏占位符
+                    }
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // 禁止在回车时带入富文本格式（保持纯文本）
+        document.querySelectorAll('[contenteditable]').forEach(element => {
+            element.addEventListener('paste', function(e) {
+                e.preventDefault();
+                var text = e.clipboardData.getData('text/plain');
+                document.execCommand('insertText', false, text);
+            });
+        });
+    </script>
+</body>
+</html>
